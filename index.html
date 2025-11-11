@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AirShop — Demo</title>
+<link rel="icon" href="favicon.svg" />
+<style>
+:root{
+  --bg:#f7f7f8; --card:#ffffff; --muted:#6b7280; --accent:#e63946; --accent-2:#1d4ed8; --text:#0f172a;
+  --radius:12px;
+  font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+.header{background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.85));padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;border-bottom:1px solid rgba(15,23,42,0.03)}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:18px}
+.logo-wrap{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+.search{max-width:520px;flex:1;margin:0 20px}
+.search input{width:100%;padding:10px 14px;border-radius:999px;border:1px solid #e6e9ef;background:#fff}
+.actions{display:flex;gap:12px;align-items:center}
+.btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+.btn.secondary{background:transparent;color:var(--text);border:1px solid rgba(15,23,42,0.06)}
+.container{max-width:1100px;margin:28px auto;padding:0 18px}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.45));padding:22px;border-radius:16px}
+.hero .left{flex:1;min-width:260px}
+.hero h1{margin:0;font-size:32px;letter-spacing:-0.5px}
+.hero p{color:var(--muted);margin-top:8px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:18px}
+.card{background:var(--card);border-radius:var(--radius);padding:12px;box-shadow:0 8px 30px rgba(15,23,42,0.06);display:flex;flex-direction:column;transition:transform .18s}
+.card:hover{transform:translateY(-6px)}
+.card img{width:100%;height:170px;object-fit:cover;border-radius:10px;background:#f0f0f0}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.tag{font-size:12px;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.icon-btn{background:#f3f4f6;border:0;padding:8px;border-radius:10px;cursor:pointer}
+.cart-drawer{position:fixed;right:18px;top:84px;width:380px;background:var(--card);box-shadow:0 30px 70px rgba(15,23,42,0.14);border-radius:14px;padding:16px;max-height:72vh;overflow:auto}
+.cart-item{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.cart-item img{width:74px;height:56px;object-fit:cover;border-radius:10px;background:#eee}
+.small{font-size:13px;color:var(--muted)}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700}
+.footer{margin-top:30px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.badge{background:#f3f4f6;padding:6px 8px;border-radius:999px;font-size:12px;color:var(--muted)}
+.brand-accent{color:var(--accent)}
+.product-badge{position:absolute;right:12px;top:12px;background:rgba(0,0,0,0.7);color:#fff;padding:6px 8px;border-radius:999px;font-size:12px}
+.logo-svg{width:28px;height:28px}
+@media(max-width:640px){.hero{flex-direction:column;align-items:flex-start}.cart-drawer{left:12px;right:12px;top:auto;bottom:18px;width:auto}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="logo-wrap" aria-hidden="true">
+      <!-- Simple AS monogram + swoosh logo (SVG) -->
+      <svg class="logo-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AirShop logo">
+        <rect width="64" height="64" rx="12" fill="white"/>
+        <path d="M12 40 C22 18, 42 18, 52 24" stroke="#e63946" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="10" y="52" font-family="Inter, Arial" font-size="18" fill="#111" font-weight="700">AS</text>
+      </svg>
+    </div>
+    <div class="brand"><span class="brand-accent">Air</span>Shop</div>
+  </div>
+  <div class="search"><input id="search" placeholder="Zoek op naam of type (bijv. Running, Apparel)" /></div>
+  <div class="actions">
+    <div id="resultCount" class="small">6 items</div>
+    <button id="cartBtn" class="btn" title="Winkelwagen">Winkelwagen <span id="cartCount" style="margin-left:8px;background:#fff;color:var(--accent);padding:2px 8px;border-radius:999px;font-weight:700">0</span></button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="left">
+      <h1 id="hero-title">AirShop — Premium running & lifestyle</h1>
+      <p>Strak, minimalistisch design met realistische productfoto’s. Bekijk, voeg toe aan de winkelwagen en doe een demo-afrekening.</p>
+      <div style="margin-top:12px"><button id="checkoutBtn" class="btn">Afrekenen (demo)</button> <button id="exploreBtn" class="btn secondary">Alle categorieën</button></div>
+    </div>
+    <div style="min-width:260px">
+      <img src="https://images.unsplash.com/photo-1542293787938-c9e299b88058?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=8b5b9f3c9f2a1b1aef3e2d3c3b0d4e5f" alt="Hero" style="width:100%;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,0.06)" />
+    </div>
+  </section>
+
+  <section style="margin-top:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0">Aanbevolen</h2>
+      <div class="small">Filter: <span id="activeFilter" class="badge">Alles</span></div>
+    </div>
+
+    <div class="products" id="products"></div>
+  </section>
+</main>
+
+<!-- Cart drawer -->
+<div id="cartDrawer" class="cart-drawer" style="display:none" aria-hidden="true">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <strong>Winkelwagen</strong>
+    <button id="closeCart" class="icon-btn" aria-label="Sluit winkelwagen">✕</button>
+  </div>
+  <div id="cartItems"></div>
+  <div id="cartEmpty" class="empty" style="display:none">Je winkelwagen is leeg.</div>
+  <div id="cartFooter" style="display:none">
+    <div class="total"><span>Totaal</span><span id="cartTotal">€0.00</span></div>
+    <div style="margin-top:10px"><button id="confirmCheckout" class="btn" style="width:100%">Bevestig aankoop (demo)</button></div>
+  </div>
+</div>
+
+<footer class="footer">AirShop — Demo. Geen echte betalingen. &middot; Ontworpen voor lokale demo & GitHub Pages.</footer>
+
+<script>
+// Rights-free lookalike product images (Unsplash)
+// Product data with stable Unsplash images (IDs chosen to be visually appropriate).
+const products = [
+  {id:1,name:"Air Runner Pro",price:129,tag:"Running",img:"https://images.unsplash.com/photo-1528701800489-476f27f0f7b8?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=1f2c3f1e6f3b4a5b6c7d8e9f0a1b2c3d"},
+  {id:2,name:"Classic Court 1",price:99,tag:"Lifestyle",img:"https://images.unsplash.com/photo-1519744792095-2f2205e87b6f?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e"},
+  {id:3,name:"React Glide",price:149,tag:"Running",img:"https://images.unsplash.com/photo-1520951407930-6b7b0d3e2d2e?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f"},
+  {id:4,name:"Vapor Sprint X",price:249,tag:"Performance",img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a"},
+  {id:5,name:"Core Fleece Hoodie",price:69,tag:"Apparel",img:"https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b"},
+  {id:6,name:"Essential Dri-Tee",price:29,tag:"Apparel",img:"https://images.unsplash.com/photo-1520975911016-6b6a3b1a3b3f?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c"}
+];
+
+let cart = JSON.parse(localStorage.getItem('airshopCart')||'[]');
+
+const productsEl = document.getElementById('products');
+const cartBtn = document.getElementById('cartBtn');
+const cartDrawer = document.getElementById('cartDrawer');
+const cartItemsEl = document.getElementById('cartItems');
+const cartCountEl = document.getElementById('cartCount');
+const cartEmptyEl = document.getElementById('cartEmpty');
+const cartFooter = document.getElementById('cartFooter');
+const cartTotalEl = document.getElementById('cartTotal');
+const resultCount = document.getElementById('resultCount');
+const searchInput = document.getElementById('search');
+const activeFilter = document.getElementById('activeFilter');
+
+function renderProducts(list){
+  productsEl.innerHTML='';
+  list.forEach(p=>{
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = `
+      <div style="position:relative">
+        <img loading="lazy" src="${p.img}" alt="${p.name}" />
+        <div class="product-badge">${p.tag}</div>
+      </div>
+      <div class="meta"><div><strong>${p.name}</strong><div class="small">€${p.price}</div></div></div>
+      <div class="tag">${p.tag}</div>
+      <div class="row">
+        <button class="btn addBtn" data-id="${p.id}">Toevoegen</button>
+        <button class="icon-btn" data-id="${p.id}" title="Details">Details</button>
+      </div>`;
+    productsEl.appendChild(card);
+  });
+  resultCount.textContent = list.length + ' resultaten';
+  Array.from(document.getElementsByClassName('addBtn')).forEach(b=>b.addEventListener('click', ()=>addToCart(Number(b.dataset.id))));
+}
+
+function openCart(){ cartDrawer.style.display='block'; cartDrawer.setAttribute('aria-hidden','false'); renderCart(); }
+function closeCart(){ cartDrawer.style.display='none'; cartDrawer.setAttribute('aria-hidden','true'); }
+cartBtn.addEventListener('click', openCart);
+document.getElementById('closeCart').addEventListener('click', closeCart);
+
+function saveCart(){ localStorage.setItem('airshopCart', JSON.stringify(cart)); }
+function addToCart(id){
+  const p = products.find(x=>x.id===id);
+  const found = cart.find(it=>it.id===id);
+  if(found) found.qty+=1; else cart.push({...p,qty:1});
+  saveCart(); renderCart(); updateCartCount();
+  // subtle toast
+  const t = document.createElement('div'); t.textContent = p.name + ' toegevoegd'; t.style.position='fixed'; t.style.right='18px'; t.style.bottom='18px'; t.style.background='var(--accent)'; t.style.color='#fff'; t.style.padding='10px 14px'; t.style.borderRadius='10px'; t.style.boxShadow='0 8px 24px rgba(15,23,42,0.12)'; document.body.appendChild(t);
+  setTimeout(()=>t.remove(),1400);
+}
+function removeFromCart(id){ cart = cart.filter(it=>it.id!==id); saveCart(); renderCart(); updateCartCount(); }
+function changeQty(id,delta){ cart = cart.map(it=> it.id===id ? {...it, qty: Math.max(1, it.qty+delta)} : it); saveCart(); renderCart(); updateCartCount(); }
+
+function renderCart(){
+  cartItemsEl.innerHTML='';
+  if(cart.length===0){ cartEmptyEl.style.display='block'; cartFooter.style.display='none'; return; }
+  cartEmptyEl.style.display='none'; cartFooter.style.display='block';
+  let total = 0;
+  cart.forEach(it=>{
+    total += it.price * it.qty;
+    const el = document.createElement('div'); el.className='cart-item';
+    el.innerHTML = `<img src="${it.img}" alt="${it.name}" /><div style="flex:1"><div><strong>${it.name}</strong></div><div class="small">€${it.price} x ${it.qty}</div>
+      <div style="margin-top:6px"><button class="icon-btn" data-action="dec" data-id="${it.id}">-</button>
+      <button class="icon-btn" data-action="inc" data-id="${it.id}">+</button>
+      <button class="icon-btn" data-action="rm" data-id="${it.id}">🗑️</button></div></div>`;
+    cartItemsEl.appendChild(el);
+  });
+  cartTotalEl.textContent = '€' + total.toFixed(2);
+  Array.from(cartItemsEl.querySelectorAll('[data-action]')).forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id = Number(b.dataset.id); const a = b.dataset.action;
+      if(a==='dec') changeQty(id,-1);
+      if(a==='inc') changeQty(id,1);
+      if(a==='rm') removeFromCart(id);
+    });
+  });
+}
+
+function updateCartCount(){ cartCountEl.textContent = cart.reduce((s,it)=>s+it.qty,0); }
+
+// Search & filter
+searchInput.addEventListener('input', ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  const filtered = products.filter(p => p.name.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q));
+  activeFilter.textContent = q? ('Zoek: ' + q) : 'Alles';
+  renderProducts(filtered);
+});
+
+// Checkout (demo)
+document.getElementById('confirmCheckout').addEventListener('click', ()=>{
+  if(cart.length===0){ alert('Je winkelwagen is leeg.'); return; }
+  const items = cart.map(i=>`${i.qty}× ${i.name} — €${(i.price*i.qty).toFixed(2)}`).join('\\n');
+  alert('DEMO AFREKENING\\n\\n' + items + '\\n\\nTotaal: ' + cartTotalEl.textContent + '\\n\\n(Er worden geen echte betalingen gedaan in deze demo.)');
+  cart = []; saveCart(); renderCart(); updateCartCount(); closeCart();
+});
+
+// quick local checkout button
+document.getElementById('checkoutBtn').addEventListener('click', ()=>{ openCart(); });
+
+// initialize
+renderProducts(products);
+renderCart();
+updateCartCount();
+</script>
+</body>
+</html>
